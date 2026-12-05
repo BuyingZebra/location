@@ -1,0 +1,52 @@
+name: Build Android app
+
+# Runs every time code is pushed to main, or when you press "Run workflow" on GitHub.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed to publish the APK as a Release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android project files
+        # Creates the android/ folder. Existing files (lib/main.dart, pubspec.yaml) are kept.
+        run: flutter create --org ca.trailbeacon --project-name trail_beacon --platforms android .
+
+      - name: Add Bluetooth permissions
+        run: python3 tool/add_android_permissions.py
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Publish download link (GitHub Release)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Trail Beacon test build ${{ github.run_number }}
+          body: |
+            Open this page on an Android phone and tap **app-release.apk** to install.
+            You may need to allow "Install unknown apps" for your browser.
+          files: build/app/outputs/flutter-apk/app-release.apk

@@ -1,0 +1,17 @@
+name: trail_beacon
+description: Prototype - phone-to-phone Bluetooth beacon for finding lost hikers.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_blue_plus: ^1.34.0       # listening (searcher mode)
+  flutter_ble_peripheral: ^1.2.0   # broadcasting (beacon mode)
+  permission_handler: ^11.3.0      # asks for Bluetooth permissions
+
+flutter:
+  uses-material-design: true
